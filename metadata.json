@@ -1,0 +1,6 @@
+{
+  "name": "Attendance Radar",
+  "description": "Real-time student attendance tracking app using simulated Bluetooth beacon technology and custom automated dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

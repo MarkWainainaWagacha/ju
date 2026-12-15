@@ -1,0 +1,10 @@
+GitHub Actions workflow location (keep the leading dot):
+.github/workflows/deploy.yml
+
+IMPORTANT: Extract this ZIP on your computer, open the strathfst-main folder,
+and upload/commit the CONTENTS of that folder to the ROOT of your GitHub
+repository. Do not upload the outer strathfst-main folder as a nested folder.
+
+Then open the repository Actions tab and run “Build Android APK” using
+Run workflow, or push a commit to any branch. The debug APK will appear as
+an artifact named AttendEase-debug-apk when the workflow succeeds.

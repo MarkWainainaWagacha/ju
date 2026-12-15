@@ -1,0 +1,43 @@
+rules_version = '2';
+// RECOMMENDED rules — paste into Firebase Console > Firestore > Rules after reviewing.
+// They make "lecturer only" real on the server: hiding a tab in the UI is not security,
+// because any signed-in user could otherwise query the `checkins` collection directly.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isLecturer() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'lecturer';
+    }
+
+    // Users can read/write their own profile. NOTE: the app lets people pick "Lecturer"
+    // when registering, so anyone can currently make themselves a lecturer. To close that
+    // hole, change the create rule to only allow role == 'student' and promote real
+    // lecturers by editing their `role` field in the console (or via an admin script).
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isLecturer());
+      allow create, update: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /courses/{id} {
+      allow read: if signedIn();
+      allow write: if isLecturer();
+    }
+
+    // Live sessions must be readable by students (they match the beacon / QR token)
+    match /sessions/{id} {
+      allow read: if signedIn();
+      allow write: if isLecturer();
+    }
+
+    match /checkins/{id} {
+      // Lecturers see everything; a student only sees their own check-ins
+      allow read: if isLecturer() ||
+        (signedIn() && resource.data.studentEmail == request.auth.token.email);
+      // Students may only create a check-in under their own email
+      allow create, update: if isLecturer() ||
+        (signedIn() && request.resource.data.studentEmail == request.auth.token.email);
+    }
+  }
+}
